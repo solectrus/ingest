@@ -53,6 +53,8 @@ describe CleanupWorker do
   end
 
   describe '.run_loop' do
+    before { allow(Process).to receive(:warmup) }
+
     it 'calls .run repeatedly and sleeps in between' do
       allow(described_class).to receive(:sleep) # Stub sleep to avoid waiting
 
@@ -86,6 +88,34 @@ describe CleanupWorker do
       end
 
       expect(order.first).to eq(:run)
+    end
+
+    it 'releases memory after each cleanup, before it sleeps' do
+      order = []
+      allow(Process).to receive(:warmup) { order << :warmup }
+      allow(described_class).to receive(:sleep) { order << :sleep }
+      allow(described_class).to receive(:run) do
+        order << :run
+        raise 'STOP' if order.count(:run) >= 3
+      end
+
+      begin
+        described_class.run_loop
+      rescue StandardError => e
+        raise unless e.message == 'STOP'
+      end
+
+      expect(order).to eq(%i[run warmup sleep run warmup sleep run])
+    end
+  end
+
+  describe '.release_memory' do
+    it 'frees the empty heap pages' do
+      allow(Process).to receive(:warmup)
+
+      described_class.release_memory
+
+      expect(Process).to have_received(:warmup)
     end
   end
 end
