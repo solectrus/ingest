@@ -60,7 +60,6 @@
           <span class="calc__sign">=</span>
           <span class="calc__key">sum <small>(negative, so it becomes zero)</small></span>
           <span class="calc__source"></span>
-          <span class="calc__bar" aria-hidden="true"></span>
           <span class="calc__value warn"><%= format_power(formula_negative_sum) %></span>
         </div>
       <% end %>
@@ -69,7 +68,6 @@
         <span class="calc__sign">=</span>
         <span class="calc__key">house_power <small>(calculated)</small></span>
         <span class="calc__source font-mono"><%= value_or_dash(house_power_destination) { h it } %></span>
-        <span class="calc__bar" aria-hidden="true"></span>
         <span class="calc__value"><%= value_or_dash(formula_result) { format_power(it) } %></span>
       </div>
 
@@ -82,7 +80,6 @@
           <span class="calc__sign"></span>
           <span class="calc__key">house_power <small>(as delivered)</small></span>
           <span class="calc__source font-mono"><%= h delivered_source %></span>
-          <span class="calc__bar" aria-hidden="true"></span>
           <span class="calc__value"><%= value_or_dash(delivered_house_power) { format_power(it) } %></span>
         </div>
       <% end %>
@@ -115,13 +112,12 @@
       <small>(house power minus what INFLUX_EXCLUDE_FROM_HOUSE_POWER names)</small>
     </h2>
 
-    <div class="calc calc--plain">
+    <div class="calc">
       <% dashboard_rows.each do |row| %>
         <div class="calc__row">
           <span class="calc__sign"><%= row[:sign] %></span>
           <span class="calc__key"><%= row[:key] %></span>
           <span class="calc__source font-mono"><%= value_or_dash(row[:source]) { h it } %></span>
-          <span class="calc__bar" aria-hidden="true"></span>
           <span class="calc__value"><%= value_or_dash(row[:value]) { format_power(it) } %></span>
         </div>
       <% end %>
@@ -136,7 +132,6 @@
           <span class="calc__sign">=</span>
           <span class="calc__key">difference <small>(negative, so it becomes zero)</small></span>
           <span class="calc__source"></span>
-          <span class="calc__bar" aria-hidden="true"></span>
           <span class="calc__value warn"><%= format_power(dashboard_negative_difference) %></span>
         </div>
       <% end %>
@@ -145,7 +140,6 @@
         <span class="calc__sign">=</span>
         <span class="calc__key">house_power <small>(as the dashboard shows it)</small></span>
         <span class="calc__source"></span>
-        <span class="calc__bar" aria-hidden="true"></span>
         <span class="calc__value"><%= value_or_dash(dashboard_result) { format_power(it) } %></span>
       </div>
     </div>
