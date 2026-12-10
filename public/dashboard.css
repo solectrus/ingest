@@ -20,7 +20,12 @@
      foundations of section 3 carry the rest with the same weight, and a rule
      of the same weight that comes later wins.
 
-   Three widths split the layout. Each one has a reason of its own:
+   Two type faces, each with one job. The sans face carries the text and
+   every number. The mono face carries only names that come from the
+   configuration or from a collector, like `SENEC:inverter_power`, so the
+   reader can tell a name to copy from a word to read.
+
+   Four widths split the layout. Each one has a reason of its own:
      600px   a box reaches the edge of the screen
      640px   two columns fit beside each other
      700px   a row of three or four columns must break into two lines
@@ -37,19 +42,25 @@
      inherits it from here. */
   color-scheme: light dark;
 
-  --bg: light-dark(#f4f4f5, #09090b);
-  --surface: light-dark(#ffffff, #111114);
-  --border: light-dark(#e6e6ea, #1d1d22);
-  --border-strong: light-dark(#d4d4d8, #2a2a30);
-  --fg: light-dark(#0c0c0d, #fafafa);
-  --fg-muted: light-dark(#4b4b52, #a8a8b0);
-  --fg-subtle: light-dark(#8a8a93, #6e6e78);
-  --accent: light-dark(#059669, #34d399);
-  --warn: light-dark(#b45309, #fbbf24);
-  --crit: light-dark(#be123c, #fb7185);
+  --bg: light-dark(#f7f7f8, #0c0c0f);
+  --surface: light-dark(#ffffff, #141418);
+  --surface-sunken: light-dark(#fafafb, #101013);
+  --border: light-dark(#e7e7eb, #232329);
+  --border-strong: light-dark(#d2d2d8, #34343c);
+  --fg: light-dark(#18181b, #ededf0);
+  --fg-muted: light-dark(#55555e, #a1a1aa);
+  --fg-subtle: light-dark(#8b8b94, #6b6b75);
 
-  --radius-lg: 18px;
-  --radius-md: 10px;
+  /* The colour of the SOLECTRUS mark. It marks what the page points at: the
+     current tab, the focus, the share of a term. A state never takes it, so
+     the reader does not read it as "good". */
+  --accent: light-dark(#4f46e5, #8b8cf8);
+  --ok: light-dark(#15803d, #4ade80);
+  --warn: light-dark(#b45309, #fbbf24);
+  --crit: light-dark(#c81e3a, #fb7185);
+
+  --radius-lg: 10px;
+  --radius-md: 8px;
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -69,7 +80,7 @@ html {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  line-height: 1.45;
+  line-height: 1.5;
   background: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -79,7 +90,7 @@ html {
 body {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 3rem;
+  padding: 1.25rem 1.5rem 3rem;
 }
 
 /* One ring for everything that takes the keyboard. The browser draws it only
@@ -87,18 +98,14 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
-/* A reader who asks for less motion gets the page without it. The dashes of
-   the flow and the pulse of the badge then stand still, and a colour that
-   changes does so at once. */
+/* A reader who asks for less motion gets every change of colour at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }
@@ -107,52 +114,39 @@ body {
    3. Foundations — what more than one block shares
    --------------------------------------------------------------------------- */
 
-/* The small label of the page: the eyebrow in the header, the badge beside
-   it, a tab, the label of a section, the title of a card, and the unit below
-   a metric. They name what follows them, and they never compete with it, so
-   they share one voice. */
-.brand__eyebrow,
-.brand__live,
-.tabs__tab,
-.section__label,
-.card__title,
-.metric__unit,
-h2 {
-  font-size: 0.7rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
+/* The heading of a block: a stage of the flow, a cell of the grid, a card. It
+   names what follows it in the weight of the text, not in capitals, so it
+   reads as a word and not as a label. */
+h2,
+.card__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* A `small` inside a heading explains the heading, or names what comes from
+   the configuration. It follows the heading on the same line and keeps out of
+   its way. */
+h2 small,
+.card__title small {
+  margin-left: 0.35rem;
+  font-size: inherit;
   color: var(--fg-subtle);
-}
 
-/* A `small` inside such a label is no label. It carries a name that comes
-   from the configuration, or a word that explains the label, so it keeps the
-   letters that the same text keeps everywhere else on the page. */
-.section__label small,
-.card__title small,
-.metric__unit small,
-h2 small {
-  text-transform: none;
-  letter-spacing: 0;
-  margin-left: 0.4rem;
-}
-
-.section__label small,
-.card__title small,
-.metric__unit small {
-  font-size: 0.9em;
-}
-
-h2 small {
-  font-size: 0.85em;
-  font-weight: 400;
+  /* The dot separates the hint from the heading. Screen readers skip it. */
+  &::before {
+    content: '·' / '';
+    margin-right: 0.35rem;
+  }
 }
 
 /* A box that stands on the background of the page and holds one block of
    content. The cells of a grid are the exception: the grid paints its own
    gaps, so a cell needs no border. */
 .calc,
-.flow__node,
+.flow,
 .card,
 .auth {
   background: var(--surface);
@@ -160,118 +154,118 @@ h2 small {
   border-radius: var(--radius-lg);
 }
 
-/* The body of a box that holds a heading and the values below it. A node of
+/* The body of a box that holds a heading and the values below it. A stage of
    the flow and a cell of the grid hold the same thing, so they hold it the
-   same way. The two differ in what carries their border: a node carries its
-   own, and the grid paints the one around a cell. */
+   same way. A cell of the grid paints the surface itself, because the grid
+   behind it carries the colour of the border. */
 .flow__node,
 .grid > section {
-  background: var(--surface);
-  padding: 1.5rem 1.75rem 1.65rem;
+  padding: 1.25rem 1.5rem 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.75rem;
   min-width: 0;
 }
 
-/* The distance that a block of the page keeps to the block above it. */
+/* The distance that a block of the page keeps to the block above it. The
+first block keeps it to the tabs. */
 .section,
+.flow,
 .grid {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 /* ---------------------------------------------------------------------------
    4. Blocks
    --------------------------------------------------------------------------- */
 
-/* The header: the mark, the name of the service, and on the right what the
-   page says about itself. */
+/* The header: the mark and the name of the service on the left, and on the
+   right what the page says about itself. */
 header.brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  margin-bottom: 1rem;
 }
 
+/* The mark keeps the colour of SOLECTRUS in both schemes. */
 .brand__mark {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.6rem;
+  height: 1.6rem;
   display: block;
   flex-shrink: 0;
-  /* The icon takes the colour of the text, so it follows the scheme. */
-  background-color: var(--fg);
+  background-color: var(--accent);
   mask: url('/icon.svg') center / contain no-repeat;
 }
 
+/* "SOLECTRUS Ingest" reads as one name: the family in full weight, the
+   service beside it in a lighter one. */
 .brand__text {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 1.0625rem;
   line-height: 1;
+  letter-spacing: -0.015em;
 }
 
 .brand__eyebrow {
-  font-size: 0.68rem;
+  font-weight: 650;
 }
 
 .brand__title {
-  margin-top: 0.4rem;
-  font-size: 1.3rem;
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  font-weight: 400;
+  color: var(--fg-muted);
 }
 
 .brand__meta {
   margin-left: auto;
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-}
-
-.brand__updated {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--fg-subtle);
-  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-/* The badge that says the page holds live data. The dot beats, because a
-   still dot says the same thing about a page that lives and about one that
-   the browser froze. The `warn` and `crit` classes of the page colour the
-   text and the dot together. */
+/* The age of the page counts up every second. That is the sign that the page
+   lives, so the dot of the badge can stand still. A narrow screen moves it to
+   a line of its own instead of hiding it. */
+.brand__updated {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The badge that says the page holds live data. The `warn` and `crit` classes
+   of the page colour the text and the dot together. */
 .brand__live {
-  --live-color: var(--accent);
+  --live-color: var(--ok);
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font-size: 0.68rem;
+  gap: 0.45rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 500;
+  color: var(--fg-muted);
 
-  &.warn {
-    --live-color: var(--warn);
-    color: var(--warn);
-  }
-
-  &.crit {
-    --live-color: var(--crit);
-    color: var(--crit);
+  /* The utility of the state sets the colour of the text, and the dot and
+     the border follow it. */
+  &:is(.warn, .crit) {
+    --live-color: currentColor;
+    border-color: color-mix(in srgb, currentColor 35%, var(--border));
   }
 
   &::before {
-    --pulse-color: color-mix(in srgb, var(--live-color) 55%, transparent);
     content: '';
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--live-color);
-    box-shadow: 0 0 0 0 var(--pulse-color);
-    animation: pulse 2.4s ease-out infinite;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--live-color) 18%, transparent);
   }
-}
-
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 var(--pulse-color); }
-  70% { box-shadow: 0 0 0 10px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 /* The tabs of the page. Each one is a link, so the browser keeps the choice
@@ -282,8 +276,7 @@ header.brand {
    colour it too. */
 .tabs {
   display: flex;
-  gap: 0.15rem;
-  margin-bottom: 1.5rem;
+  gap: 1.5rem;
   border-bottom: 1px solid var(--border);
   /* More tabs than the screen holds: the row scrolls, and it does so without
      a bar, because the tabs themselves show that the row continues. */
@@ -295,16 +288,14 @@ header.brand {
   }
 }
 
-/* The tabs already hold the distance to what follows them. */
-.tabs + .section {
-  margin-top: 0;
-}
-
 .tabs__tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.9rem 0.6rem;
+  gap: 0.45rem;
+  padding: 0.6rem 0 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fg-subtle);
   text-decoration: none;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
@@ -312,7 +303,7 @@ header.brand {
   transition: color 120ms ease, border-color 120ms ease;
 
   &:hover {
-    color: var(--fg-muted);
+    color: var(--fg);
   }
 
   /* The row scrolls, so it clips what stands outside a tab. The ring thus
@@ -335,10 +326,9 @@ header.brand {
   background: currentColor;
 }
 
-/* The data path as a row: what the collectors send, what Ingest holds, and
-   what reaches InfluxDB. The arrows between the stages are not decoration.
-   Each one carries what happens on the way: a line that does not parse never
-   enters, and a line that waits for InfluxDB sits in the queue. */
+/* The data path as one box in three stages: what the collectors send, what
+   Ingest holds, and what reaches InfluxDB. A line divides the stages, and
+   the arrow on it says which way the data goes. */
 .flow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
@@ -351,88 +341,71 @@ header.brand {
   }
 }
 
-/* Centred against the whole row, not against the tallest node: the arrow
-   points from one node to the next, and the eye follows it across. */
+/* The line between two stages, with the arrow centred on it. */
 .flow__link {
-  align-self: center;
-  display: flex;
-  align-items: center;
-  padding: 0 0.7rem;
+  position: relative;
+  width: 1px;
+  background: var(--border);
 
   @media (width < 1000px) {
-    justify-content: center;
-    padding: 0.85rem 0;
+    width: auto;
+    height: 1px;
   }
 }
 
-/* The dashes move in the direction the data takes. A still line says the same
-   thing about a stream that runs and about one that stopped. */
 .flow__arrow {
-  position: relative;
-  width: 3rem;
-  height: 2px;
-  background-image: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
-  animation: flow-right 900ms linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
 
-  /* The head of the arrow. */
+  /* The head of the arrow: a chevron drawn by two borders. */
   &::after {
     content: '';
     position: absolute;
     top: 50%;
-    right: -3px;
-    transform: translateY(-50%);
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
-    border-left: 7px solid var(--border-strong);
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid var(--fg-subtle);
+    border-right: 1.5px solid var(--fg-subtle);
+    transform: translate(-70%, -50%) rotate(45deg);
   }
 
   @media (width < 1000px) {
-    width: 2px;
-    height: 2.75rem;
-    background-image: repeating-linear-gradient(180deg, var(--border-strong) 0 6px, transparent 6px 12px);
-    animation-name: flow-down;
-
     &::after {
-      top: auto;
-      bottom: -3px;
-      right: 50%;
-      transform: translateX(50%);
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 7px solid var(--border-strong);
-      border-bottom: 0;
+      transform: translate(-50%, -70%) rotate(135deg);
     }
   }
 }
 
-@keyframes flow-right {
-  to { background-position: 12px 0; }
-}
-
-@keyframes flow-down {
-  to { background-position: 0 12px; }
-}
-
-/* The one number of a stage. The unit stands below it in a smaller type, so
-   the eye reads the three numbers of the row before it reads their units. */
+/* The one number of a stage. The unit follows it on the same baseline in a
+   smaller and quieter type, so the eye reads the three numbers of the row
+   before it reads their units. */
 .metric {
-  margin: 0;
+  margin: -0.1rem 0 0.25rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.45rem;
 }
 
 .metric__value {
-  font-family: var(--font-mono);
-  font-size: 2rem;
+  font-size: 1.875rem;
   font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
 .metric__unit {
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
+  color: var(--fg-subtle);
 }
 
 /* The mark of an average. It stands in front of the number, and it keeps out
@@ -442,27 +415,27 @@ header.brand {
   color: var(--fg-subtle);
   font-weight: 400;
   /* The gap belongs to the mark, not to a space in the markup: a space would
-     carry the size of the number, and the headline sets that to 2rem. */
-  margin-right: 0.4em;
+     carry the size of the number, and the headline sets that larger. */
+  margin-right: 0.3em;
 }
 
 .metric__value .avg {
-  font-size: 0.42em;
-  vertical-align: 0.35em;
-  margin-right: 0.5em;
+  font-size: 0.5em;
+  vertical-align: 0.3em;
 }
 
 /* One target per line. A bucket and an org are names of the configuration,
    and they are as long as somebody makes them, so a long line wraps instead
-   of pushing the card wider. */
+   of pushing the box wider. */
 .targets {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
   overflow-wrap: anywhere;
 }
 
@@ -473,11 +446,11 @@ header.brand {
    Five columns: the sign, the sensor, the measurement and field it reads, how
    much the term carries, and what it contributed. */
 .calc {
-  padding: 1.35rem 1.75rem 1.45rem;
+  padding: 1.1rem 1.5rem 1.2rem;
   display: grid;
   grid-template-columns: auto minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr) auto;
   column-gap: 1.5rem;
-  row-gap: 0.45rem;
+  row-gap: 0.5rem;
   align-items: baseline;
 
   /* Too narrow for five columns. The sign and the sensor keep the first line
@@ -506,20 +479,20 @@ header.brand {
 }
 
 .calc__sign {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
+  width: 0.75rem;
+  text-align: center;
+  font-size: 0.9375rem;
   color: var(--fg-subtle);
 }
 
 .calc__key {
   font-size: 0.875rem;
-  color: var(--fg);
   word-break: break-word;
 }
 
 .calc__source {
-  font-size: 0.8rem;
-  color: var(--fg-muted);
+  font-size: 0.8125rem;
+  color: var(--fg-subtle);
   word-break: break-word;
 }
 
@@ -529,39 +502,39 @@ header.brand {
 .calc__bar {
   display: block;
   align-self: center;
-  height: 5px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--border-strong) 40%, transparent);
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
   overflow: hidden;
 }
 
 .calc__bar-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: 2px;
 
   &.calc__bar-fill--plus { background: var(--accent); }
-  &.calc__bar-fill--minus { background: var(--fg-subtle); }
+  &.calc__bar-fill--minus { background: color-mix(in srgb, var(--fg-subtle) 70%, transparent); }
 }
 
 /* The value takes the last column. A row that is no term of a sum has no
    bar, and without this its value would slide into the column of the bar. */
 .calc__value {
   grid-column: -2;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   text-align: right;
   white-space: nowrap;
 }
 
-/* The line below the terms is the line of a sum, so it is solid and stronger
-   than the dashed rules that separate the blocks of a box. */
+/* The line below the terms is the line of a sum, so it is stronger than the
+   lines that separate the blocks of a box. */
 .calc__row--sum,
-.calc__row--result {
-  margin-top: 0.35rem;
-  padding-top: 0.7rem;
+.calc__row--result,
+.calc__row--result + .calc__row--compare {
+  margin-top: 0.4rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border-strong);
 }
 
@@ -578,31 +551,30 @@ header.brand {
 
   & .calc__value {
     font-weight: 600;
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
   }
 }
 
 /* What the collector delivered, against what the formula produced. It is no
-   term of the sum, so a dashed line separates it from the result, the way a
-   dashed rule separates the blocks of a box elsewhere on the page. The
+   term of the sum, so a quiet line separates it from the result. The
    delivered value always follows the result, so the row needs no class of its
    own to know that it starts the group. */
 .calc__row--result + .calc__row--compare {
-  margin-top: 0.35rem;
-  padding-top: 0.7rem;
-  border-top: 1px dashed var(--border);
+  border-top-color: var(--border);
 }
 
-.calc__row--compare .calc__key {
+.calc__row--compare {
   color: var(--fg-muted);
 }
 
 /* A sentence below a box that explains what the box cannot say by itself. */
 .note {
-  margin: 0.85rem 0.25rem 0;
-  font-size: 0.8rem;
+  margin: 0.75rem 0.1rem 0;
+  max-width: 72ch;
+  font-size: 0.8125rem;
   color: var(--fg-subtle);
-  line-height: 1.5;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
@@ -617,6 +589,10 @@ header.brand {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+
+  & > section {
+    background: var(--surface);
+  }
 
   @media (width >= 640px) {
     grid-template-columns: repeat(2, 1fr);
@@ -643,12 +619,13 @@ header.brand {
   }
 }
 
+/* The heading above a whole block of the page. It stands outside the box, so
+   it is a step larger than the headings inside it. */
 .section__label {
-  margin: 0 0 0.85rem;
-  padding: 0 0.25rem;
-  /* A section stands above a whole block of the page, so its label carries
-     the letters wider than the labels inside that block do. */
-  letter-spacing: 0.18em;
+  margin: 0 0 0.6rem;
+  padding: 0 0.1rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
 }
 
 /* A label that carries a value of its own on the right. The value keeps the
@@ -663,20 +640,12 @@ header.brand {
 }
 
 .section__label-time {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.95em;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-
-  & time {
-    font-family: var(--font-mono);
-  }
-
-  /* A stale age carries the colour of its state, and `time` inherits it. The
-     muted default therefore holds only while there is no state. */
-  &:not(.warn, .crit) time {
-    color: var(--fg-muted);
-  }
+  /* A stale age takes the colour of its state from the utility below. */
+  color: var(--fg-subtle);
 }
 
 /* Columns, not a grid: a card keeps the height of its list, and the next card
@@ -704,15 +673,14 @@ header.brand {
   /* A card stands inside a section, so it rounds less than the box that
      holds it. */
   border-radius: var(--radius-md);
-  padding: 1rem 1.15rem 1.1rem;
+  padding: 0.9rem 1.15rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
 .card__title {
-  margin: 0;
   word-break: break-word;
 }
 
@@ -729,12 +697,16 @@ header.brand {
     justify-content: space-between;
     align-items: baseline;
     gap: 1rem;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     min-width: 0;
   }
 
   & li > span { min-width: 0; }
-  & li > small { white-space: nowrap; }
+
+  & li > small {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
 
   & li .font-mono {
     color: var(--fg-muted);
@@ -778,17 +750,12 @@ header.brand {
   }
 }
 
-/* A heading inside a box, above the list that follows it. */
-h2 {
-  margin: 0;
-}
-
 /* A second heading in the same box starts a new block, and the line says
    where it starts. */
-dl + h2 {
-  margin-top: 0.35rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed var(--border);
+:is(.flow__node, .grid > section) > h2:not(:first-child) {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 /* The label and the value of a row. The label takes the room it needs, the
@@ -797,7 +764,7 @@ dl {
   margin: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  row-gap: 0.55rem;
+  row-gap: 0.45rem;
   column-gap: 1.25rem;
   align-items: baseline;
 }
@@ -805,9 +772,9 @@ dl {
 /* Two lists in one box, like the targets. Each one holds the rows that belong
    together, and the line says where the next one starts. */
 dl + dl {
-  margin-top: 0.7rem;
-  padding-top: 0.7rem;
-  border-top: 1px dashed var(--border);
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
 }
 
 dt {
@@ -820,22 +787,17 @@ dt {
 
 dd {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  color: var(--fg);
   font-weight: 500;
   text-align: right;
-  line-height: 1.55;
 }
 
 footer {
-  margin-top: 1.75rem;
+  margin-top: 2rem;
   text-align: center;
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--fg-subtle);
-  letter-spacing: 0.04em;
 }
 
 /* ---------------------------------------------------------------------------
@@ -843,9 +805,9 @@ footer {
    --------------------------------------------------------------------------- */
 
 .auth {
-  margin: 4rem auto 0;
-  max-width: 22rem;
-  padding: 2rem;
+  margin: 5rem auto 0;
+  max-width: 23rem;
+  padding: 1.75rem;
 
   & form {
     width: 100%;
@@ -856,73 +818,73 @@ footer {
   }
 }
 
-/* The title of the login box names what the box does, so it is a sentence and
-   not a label. It thus gives up the letters of a label: the capitals, the wide
-   tracking, and the quiet colour that `h2` carries elsewhere. */
+/* The title of the login box names what the box does, so it is a sentence. */
 .auth__title {
-  margin: 0 0 0.35rem;
-  font-size: 1.05rem;
-  text-transform: none;
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
   letter-spacing: -0.015em;
-  font-weight: 600;
-  color: var(--fg);
 }
 
 .auth__hint {
   margin: 0 0 1.25rem;
-  font-size: 0.82rem;
-  color: var(--fg-subtle);
+  font-size: 0.875rem;
+  color: var(--fg-muted);
   text-wrap: pretty;
 }
 
 /* The field and its button on one line, both of the same height. */
 .input-group {
   display: flex;
-  gap: 0.55rem;
+  gap: 0.5rem;
   align-items: stretch;
 }
 
 input {
   flex: 1;
   font: inherit;
-  font-size: 0.95rem;
-  padding: 0.65rem 0.85rem;
-  background: var(--bg);
+  font-size: 0.9375rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--surface-sunken);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   color: var(--fg);
   min-width: 0;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 
+  &::placeholder {
+    color: var(--fg-subtle);
+  }
+
   /* The field carries a ring of its own, in the shape of the field. It thus
      replaces the ring of the page, for the mouse and for the keyboard alike:
      a reader who clicks into a field must see where the text lands. */
   &:focus {
     outline: none;
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
   }
 }
 
 button {
   font: inherit;
-  font-size: 0.95rem;
-  padding: 0.65rem 1.05rem;
-  background: var(--fg);
-  color: var(--surface);
-  border: 1px solid var(--fg);
+  font-size: 0.9375rem;
+  padding: 0.55rem 1rem;
+  background: var(--accent);
+  color: light-dark(#fff, #0c0c0f);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
   font-weight: 500;
-  transition: transform 120ms ease, opacity 120ms ease;
+  transition: background-color 120ms ease;
 
-  &:hover { opacity: 0.92; }
-  &:active { transform: translateY(1px); }
+  &:hover {
+    background: color-mix(in srgb, var(--accent) 88%, #000);
+  }
 }
 
 .error {
   color: var(--crit);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   margin: 0.25rem 0 0;
 }
 
@@ -932,15 +894,18 @@ button {
 
 small {
   color: var(--fg-subtle);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 
-.ok { color: var(--accent); font-weight: 500; }
-.warn { color: var(--warn); font-weight: 500; }
-.crit { color: var(--crit); font-weight: 500; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+.crit { color: var(--crit); }
 
 .font-mono {
   font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
 }
 
 /* ---------------------------------------------------------------------------
@@ -949,7 +914,7 @@ small {
 
 @media (width < 600px) {
   body {
-    padding: 1.5rem 0 2rem;
+    padding: 0.75rem 0 2rem;
   }
 
   /* The page keeps no padding any more, so everything that is not a box takes
@@ -962,14 +927,6 @@ small {
     padding-inline: 1.25rem;
   }
 
-  header.brand {
-    margin-bottom: 1.5rem;
-  }
-
-  .brand__title {
-    font-size: 1.1rem;
-  }
-
   .note {
     margin-inline: 0;
   }
@@ -977,7 +934,7 @@ small {
   /* Every box goes edge to edge. A border beside the edge of the screen takes
      room that the values need, and it rounds a corner against nothing. */
   .grid,
-  .flow__node,
+  .flow,
   .calc,
   .card,
   .auth {
@@ -988,7 +945,7 @@ small {
   .flow__node,
   .grid > section,
   .calc {
-    padding: 1.25rem 1.25rem 1.4rem;
+    padding: 1.1rem 1.25rem 1.25rem;
   }
 
   .auth {

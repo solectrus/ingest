@@ -13,7 +13,7 @@
      follows the lines, not the arithmetic. -->
 <section class="flow">
   <article class="flow__node">
-    <h2>Incoming <small>(from collectors)</small></h2>
+    <h2>Incoming <small>from collectors</small></h2>
     <p class="metric">
       <span class="metric__value"><%= value_or_dash(incoming_values_rate) { |r| average(number_to_delimited(rate_number(r))) } %></span>
       <span class="metric__unit">values /min</span>
@@ -45,7 +45,7 @@
       <dd class="<%= status_of(:skipped_lines) %>"><%= number_to_delimited(skipped_lines) %></dd>
     </dl>
 
-    <h2>Responses <small>(what they get back)</small></h2>
+    <h2>Responses <small>what they get back</small></h2>
     <dl>
       <% if Stats.counters_by(:http_response).any? %>
         <% Stats.counters_by(:http_response).sort.each do |key, value| %>
@@ -64,7 +64,7 @@
   </div>
 
   <article class="flow__node">
-    <h2>Buffer <small>(SQLite on disk)</small></h2>
+    <h2>Buffer <small>SQLite on disk</small></h2>
     <p class="metric">
       <span class="metric__value"><%= number_to_delimited(incoming_total) %></span>
       <span class="metric__unit">values buffered</span>
@@ -84,7 +84,7 @@
       <dd class="<%= status_of(:disk_free) %>"><%= number_to_human_size(disk_free) %></dd>
     </dl>
 
-    <h2>Queue <small>(waiting for InfluxDB)</small></h2>
+    <h2>Queue <small>waiting for InfluxDB</small></h2>
     <dl>
       <dt>Lines waiting</dt>
       <dd class="<%= status_of(:queued) %>"><%= number_to_delimited(outgoing_total) %></dd>
@@ -106,7 +106,7 @@
   </div>
 
   <article class="flow__node">
-    <h2>Outgoing <small>(to InfluxDB)</small></h2>
+    <h2>Outgoing <small>to InfluxDB</small></h2>
     <p class="metric">
       <span class="metric__value"><%= value_or_dash(outgoing_delivered_values_rate) { |r| average(number_to_delimited(rate_number(r))) } %></span>
       <span class="metric__unit">values /min</span>
@@ -147,7 +147,7 @@
     <!-- One row per target: the bucket, the org and the token that reaches
          it. The token is masked, and it is here so that two collectors that
          write to one bucket are two rows a reader can tell apart. -->
-    <h2>Targets <small>(bucket / org / token)</small></h2>
+    <h2>Targets <small>bucket / org / token</small></h2>
     <% if targets.any? %>
       <ul class="targets font-mono">
         <% targets.each do |target| %>

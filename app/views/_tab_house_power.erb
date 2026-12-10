@@ -11,11 +11,11 @@
       The formula
       <small>
         <% if last_calculation %>
-          (the last calculation, <%= formula_source == :cache ? 'from the sensor cache' : 'interpolated between samples' %>)
+          the last calculation, <%= formula_source == :cache ? 'from the sensor cache' : 'interpolated between samples' %>
         <% elsif formula_rows.any? %>
-          (from the configuration, nothing calculated yet)
+          from the configuration, nothing calculated yet
         <% else %>
-          (<span class="crit">the configuration cannot produce a house power</span>)
+          <span class="crit">the configuration cannot produce a house power</span>
         <% end %>
       </small>
     </span>
@@ -109,7 +109,7 @@
   <section class="section">
     <h2 class="section__label">
       In the SOLECTRUS dashboard
-      <small>(house power minus what INFLUX_EXCLUDE_FROM_HOUSE_POWER names)</small>
+      <small>house power minus what INFLUX_EXCLUDE_FROM_HOUSE_POWER names</small>
     </h2>
 
     <div class="calc">
@@ -177,7 +177,7 @@
   </section>
 
   <section>
-    <h2>Sensor cache <small>(what feeds the formula)</small></h2>
+    <h2>Sensor cache <small>what feeds the formula</small></h2>
     <dl>
       <dt>Sensors cached</dt>
       <dd><%= number_to_delimited(cache_size) %></dd>
@@ -198,7 +198,7 @@
 
   <% if calculation_skips_by_sensor.any? %>
     <section>
-      <h2>Missing values by sensor <small>(one skip can miss several)</small></h2>
+      <h2>Missing values by sensor <small>one skip can miss several</small></h2>
       <dl>
         <% calculation_skips_by_sensor.each do |sensor, count| %>
           <dt class="font-mono"><%= h sensor %></dt>

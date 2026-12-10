@@ -187,7 +187,7 @@ describe StatsRoute do
 
         get '/sensors'
 
-        expect(last_response.body).to include('(no data yet)')
+        expect(last_response.body).to include('no data yet')
         expect(last_response.body).not_to include('receive data')
       end
 

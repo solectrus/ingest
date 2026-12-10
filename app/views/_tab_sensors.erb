@@ -7,9 +7,9 @@
   <h2 class="section__label">
     Configured sensors
     <% if configured_sensors.empty? %>
-      <small>(no INFLUX_SENSOR_* variable is set)</small>
+      <small>no INFLUX_SENSOR_* variable is set</small>
     <% elsif included_sensors.empty? %>
-      <small>(the house power excludes every one of them)</small>
+      <small>the house power excludes every one of them</small>
     <% end %>
   </h2>
 
@@ -31,11 +31,11 @@
                  a wrong all-clear is worse than none. -->
             <small>
               <% if sensors_summary %>
-                (<span class="<%= sensors_summary_level %>"><%= sensors_summary %></span>)
+                <span class="<%= sensors_summary_level %>"><%= sensors_summary %></span>
               <% elsif buffer_empty? %>
-                (no data yet)
+                no data yet
               <% else %>
-                (all <%= included_sensors.size %> receive data)
+                all <%= included_sensors.size %> receive data
               <% end %>
             </small>
           </h3>
@@ -47,7 +47,7 @@
         <article class="card">
           <h3 class="card__title">
             Excluded from the house power
-            <small>(INFLUX_EXCLUDE_FROM_HOUSE_POWER)</small>
+            <small>INFLUX_EXCLUDE_FROM_HOUSE_POWER</small>
           </h3>
           <%= erb :_sensors, layout: false, locals: { sensors: excluded_sensors } %>
         </article>
@@ -61,13 +61,13 @@
     Other incoming data
     <small>
       <% if other_measurement_fields_grouped.any? %>
-        (forwarded, not a configured sensor)
+        forwarded, not a configured sensor
       <% elsif buffer_empty? %>
         <!-- "besides the sensors above" says that those sensors arrive. An
              empty buffer holds no line of them either. -->
-        (nothing arrives)
+        nothing arrives
       <% else %>
-        (nothing arrives besides the sensors above)
+        nothing arrives besides the sensors above
       <% end %>
     </small>
   </h2>
