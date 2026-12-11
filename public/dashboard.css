@@ -571,7 +571,6 @@ header.brand {
 /* A sentence below a box that explains what the box cannot say by itself. */
 .note {
   margin: 0.75rem 0.1rem 0;
-  max-width: 72ch;
   font-size: 0.8125rem;
   color: var(--fg-subtle);
   line-height: 1.55;
