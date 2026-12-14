@@ -2,8 +2,11 @@
 # `SimpleCov.start` in spec/spec_helper.rb (SimpleCov 1.0+).
 #
 # The default HTML formatter is enough: since 1.0 it emits coverage.json
-# itself, and CI (qlty) reads coverage/.resultset.json, which SimpleCov
-# always writes. An extra JSONFormatter would just duplicate that work.
+# itself. An extra JSONFormatter would just duplicate that work.
+#
+# CI (qlty) reads coverage.json and not .resultset.json. The resultset holds
+# the raw hits, so a line inside `# simplecov:disable` counts there as missed.
+# coverage.json marks such a line as "ignored", and qlty leaves it out.
 
 # Branch coverage on top of line coverage: a guard clause like `return if x`
 # runs its line in both cases, so lines alone cannot show that only one of
