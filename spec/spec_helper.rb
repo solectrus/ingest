@@ -26,6 +26,7 @@ RSpec.configure do |config|
 
     Target.reset!
     SensorValueCache.instance.reset!
+    IncomingStreams.instance.reset!
     SensorEnvConfig.reset!
     OutboxNotifier.reset!
     OutboxWorker.reset!

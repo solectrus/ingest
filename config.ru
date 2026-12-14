@@ -26,6 +26,16 @@ end
 puts 'Up to date.'
 puts
 
+# The statistics page reads these counts. The scan behind them takes seconds on
+# a cold cache, and the port stays closed while the boot runs, so the
+# collectors that flush their buffers after a restart would get no connection.
+# It runs beside the web server instead. A write waits for it at the lock.
+puts 'Counting buffered lines...'
+Thread.new do
+  ActiveRecord::Base.connection_pool.with_connection { IncomingStreams.instance.load! }
+end
+puts
+
 # The message comes from the caller, not from the thread. A thread prints when
 # it gets scheduled, which is after the boot continues, so its line lands in
 # the middle of the output of the web server.

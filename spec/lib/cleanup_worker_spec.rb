@@ -52,6 +52,30 @@ describe CleanupWorker do
     end
   end
 
+  # Without the hint SQLite walks the index of measurement and field and reads
+  # the table row of every line in the buffer, while the writers wait.
+  describe '.expired_streams' do
+    it 'reads the expired lines by their time' do
+      sql = nil
+      subscriber =
+        ActiveSupport::Notifications.subscribe('sql.active_record') do |*, payload|
+          sql = payload[:sql] if payload[:sql].include?('GROUP BY')
+        end
+      described_class.expired_streams(Incoming.where(created_at: ..CleanupWorker::RETENTION.ago))
+      ActiveSupport::Notifications.unsubscribe(subscriber)
+
+      plan = ActiveRecord::Base.connection.select_all("EXPLAIN QUERY PLAN #{sql}")
+
+      expect(plan.pluck('detail').first).to include('USING INDEX index_incomings_on_created_at')
+    end
+
+    it 'counts the expired lines per measurement and field' do
+      expired = Incoming.where(created_at: ..CleanupWorker::RETENTION.ago)
+
+      expect(described_class.expired_streams(expired)).to eq(%w[SENEC test] => 1)
+    end
+  end
+
   describe '.run_loop' do
     before { allow(Process).to receive(:warmup) }
 

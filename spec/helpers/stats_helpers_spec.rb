@@ -56,33 +56,17 @@ describe StatsHelpers do
         expect(fields).not_to include(field)
       end
 
-      # The total, the sensor list and the cards all read the same grouped
-      # scan. Each one of its own would scan the index again.
-      it 'shares its scan with #incoming_total and #configured_sensors' do
-        scans = 0
-        subscriber =
-          ActiveSupport::Notifications.subscribe('sql.active_record') do |*, payload|
-            sql = payload[:sql]
-            scans += 1 if sql.include?('FROM "incomings"') && sql.include?('GROUP BY')
-          end
+      # The total, the sensor list and the cards read one copy of the counts.
+      # A line that arrives while the page renders thus cannot make the total
+      # disagree with the lists below it.
+      it 'shares its counts with #incoming_total and #configured_sensors' do
+        allow(IncomingStreams.instance).to receive(:all).and_call_original
 
         incoming_total
         configured_sensors
         other_measurement_fields_grouped
 
-        expect(scans).to eq(1)
-      ensure
-        ActiveSupport::Notifications.unsubscribe(subscriber)
-      end
-
-      # MAX(created_at) makes the scan read the table row of every line,
-      # because `created_at` is not in the index. MAX(id) reads the rowid,
-      # which every index holds: 369ms against 73ms on 800,000 lines.
-      it 'reads the index alone' do
-        sql = Incoming.group(:measurement, :field).select(Arel.sql(described_class::INCOMING_COLUMNS)).to_sql
-        plan = ActiveRecord::Base.connection.select_all("EXPLAIN QUERY PLAN #{sql}")
-
-        expect(plan.pluck('detail')).to all(include('COVERING INDEX'))
+        expect(IncomingStreams.instance).to have_received(:all).once
       end
 
       # A line that arrived once and stopped keeps its throughput for the
@@ -436,15 +420,6 @@ describe StatsHelpers do
       queries = count_queries { incoming_newest }
 
       expect(queries).to be_zero
-    end
-
-    # The cleanup can delete a row between the two queries of the scan.
-    it 'ignores an entry whose row went away' do
-      allow(self).to receive(:incoming_by_target).and_return(
-        { %w[SENEC a] => { count: 1, last_at: nil } },
-      )
-
-      expect(incoming_newest).to be_nil
     end
   end
 

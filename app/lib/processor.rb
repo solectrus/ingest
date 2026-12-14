@@ -67,6 +67,10 @@ class Processor
     # Bulk insert rows without callbacks and validations
     Incoming.insert_all!(rows)
 
+    # A rollback stores nothing, so it must count nothing. The commit runs
+    # under the lock, and so does the count, see IncomingStreams.
+    ActiveRecord::Base.current_transaction.after_commit { IncomingStreams.instance.add(rows) }
+
     # Callbacks are skipped by `insert_all!`, so we need to manually cache the values
     cache_values_from_rows(rows)
   end

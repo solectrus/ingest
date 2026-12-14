@@ -31,7 +31,10 @@ class CleanupWorker
 
     deleted =
       Database.thread_safe_write do
-        count = Incoming.where(created_at: ..RETENTION.ago).delete_all
+        expired = Incoming.where(created_at: ..RETENTION.ago)
+        removed = expired_streams(expired)
+        count = expired.delete_all
+        IncomingStreams.instance.subtract(removed)
 
         # Reclaims the space of the deleted rows, a few megabytes per run. The
         # vacuum writes, so it takes the same lock as every other writer.
@@ -44,5 +47,19 @@ class CleanupWorker
   rescue StandardError => e
     warn "[Cleanup] Error: #{e.class} - #{e.message}"
     warn e.backtrace.join("\n")
+  end
+
+  # What the delete takes away, per measurement and field, so the counts of the
+  # statistics page lose it too.
+  #
+  # The hint is required. SQLite otherwise walks the index of measurement and
+  # field to save the sort of the GROUP BY, and it reads the table row of every
+  # line in the buffer to check its time: 1371 ms against 77 ms on 1.7 million
+  # lines, and the writers wait for it.
+  def self.expired_streams(expired)
+    expired
+      .from('incomings INDEXED BY index_incomings_on_created_at')
+      .group(:measurement, :field)
+      .count
   end
 end

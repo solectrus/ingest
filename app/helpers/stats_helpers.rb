@@ -1,26 +1,6 @@
 START_TIME = Time.current
 
 module StatsHelpers # rubocop:disable Metrics/ModuleLength
-  # What arrives, per measurement and field: how many lines, and the row that
-  # brought the last one. The page needs both, for the total, for the sensor
-  # list and for the measurement cards. One scan answers them.
-  #
-  # It asks for MAX(id) and not for MAX(created_at), and the difference is
-  # large. SQLite holds the rowid in every index, and `id` is the rowid, so
-  # the scan reads the index alone. `created_at` is not in the index, and the
-  # scan then reads the table row of every line: 369ms against 73ms on a
-  # buffer of 800,000 lines. The ids go to #last_arrivals, which reads about
-  # 60 rows by primary key.
-  #
-  # The queue grows in order, so the highest id of a group carries its newest
-  # time.
-  INCOMING_COLUMNS = <<~SQL.squish
-    measurement,
-    field,
-    COUNT(*) AS count,
-    MAX(id) AS id
-  SQL
-
   def incoming_total
     @incoming_total ||= incoming_counts.values.sum
   end
@@ -562,12 +542,11 @@ module StatsHelpers # rubocop:disable Metrics/ModuleLength
   # sensor stays out: it stands in the list of sensors above, with the same
   # throughput, and one number in two places invites a comparison that has
   # nothing to say.
-  # The fields of a card stand in the order of their name. The order of the
-  # scan looked alphabetical, but SQLite does not promise it, so the same
-  # installation could show two orders. The list of the configured sensors
-  # follows the formula, because a reader compares it against the house power
-  # tab. A forwarded stream has no such counterpart: a reader looks a field up
-  # by its name, and only a name sorts it.
+  # The fields of a card stand in the order of their name. The counts promise
+  # no order, so the same installation could show two orders. The list of the
+  # configured sensors follows the formula, because a reader compares it
+  # against the house power tab. A forwarded stream has no such counterpart: a
+  # reader looks a field up by its name, and only a name sorts it.
   def other_measurement_fields_grouped
     @other_measurement_fields_grouped ||=
       incoming_by_target
@@ -591,9 +570,8 @@ module StatsHelpers # rubocop:disable Metrics/ModuleLength
     @queue_oldest_age ||= age_from(Outgoing.order(:id).pick(:created_at))
   end
 
-  # An empty buffer has no oldest row, and `||=` keeps no nil. The counts come
-  # from one scan that the page makes anyway, so they answer that case without
-  # a query of their own.
+  # An empty buffer has no oldest row, and `||=` keeps no nil. The counts of
+  # IncomingStreams answer that case without a query.
   def incoming_oldest
     return if incoming_counts.empty?
 
@@ -603,12 +581,8 @@ module StatsHelpers # rubocop:disable Metrics/ModuleLength
   # The newest line of the whole buffer. #incoming_by_target already carries
   # the newest time of every measurement and field, and the newest of those is
   # the newest of all. The page thus needs no MAX(created_at) of its own.
-  #
-  # A row can go away between the two queries of that scan, and its time is
-  # then absent. The remaining ones still give the answer.
   def incoming_newest
-    @incoming_newest ||=
-      incoming_by_target.each_value.filter_map { it[:last_at] }.max
+    @incoming_newest ||= incoming_by_target.values.pluck(:last_at).max
   end
 
   def incoming_range
@@ -1081,24 +1055,10 @@ module StatsHelpers # rubocop:disable Metrics/ModuleLength
       end
   end
 
-  # Everything the page knows about what arrives. One scan of the index
-  # answers the total, the sensor list and the measurement cards together.
+  # Everything the page knows about what arrives. One copy answers the total,
+  # the sensor list and the measurement cards together.
   def incoming_by_target
-    @incoming_by_target ||=
-      begin
-        rows = Incoming.group(:measurement, :field).pluck(Arel.sql(INCOMING_COLUMNS))
-        times = last_arrivals(rows.map(&:last))
-
-        rows.to_h do |measurement, field, count, id|
-          [[measurement, field], { count:, last_at: times[id] }]
-        end
-      end
-  end
-
-  # The time of each newest line, by primary key. The list holds one id per
-  # measurement and field, so this reads a few dozen rows.
-  def last_arrivals(ids)
-    Incoming.where(id: ids).pluck(:id, :created_at).to_h
+    @incoming_by_target ||= IncomingStreams.instance.all
   end
 
   def incoming_counts
