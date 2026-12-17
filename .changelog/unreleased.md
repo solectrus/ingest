@@ -18,10 +18,6 @@ Keep every section, an empty one included.
 
 ## Improvements
 
-- Ingest needs less memory. Once an hour it gives back the memory that a large batch left behind, about 60 MB after a collector sent its backlog.
-- The dashboard has a reworked design: the SOLECTRUS colour, headings in normal case instead of capitals, numbers in the text face, and no animations.
-- The dashboard opens faster, also after a long pause. Ingest counts the buffered lines as they arrive and no longer reads the whole buffer on every visit.
-
 ## Fixes
 
 ## Maintenance
